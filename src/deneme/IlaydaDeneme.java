@@ -21,5 +21,8 @@ public class IlaydaDeneme {
 
         // Adapter: 50.000 TL üstü reddedilmeli
         System.out.println("Büyük tutar → " + new KrediKartiAdapter("TEST-KART-0001").ode(60000));
+        // Decorator: sepet → hediye paketi → hızlı kargo → kupon
+        Fiyatlandirilabilir son = new IndirimKuponu(new HizliKargo(new HediyePaketi(sepet)));
+        System.out.println(son.aciklama() + " = " + son.tutar());
     }
 }
