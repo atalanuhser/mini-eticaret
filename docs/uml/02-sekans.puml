@@ -1,0 +1,37 @@
+@startuml
+title Sekans diyagramı: siparisVer() ve durum değişimi
+actor "Müşteri" as M
+participant Main
+participant SiparisFacade as F
+participant Sepet
+participant OdemeStratejisi as O
+participant "Siparis.Builder" as B
+participant Siparis as S
+participant Veritabani as DB
+participant "Gözlemciler" as G
+
+M -> Main : sipariş ver
+Main -> F : siparisVer(musteri, sepet, sonTutar, odeme, adres)
+F -> Sepet : getKalemler()
+loop her kalem
+  F -> F : stokYeterli(adet)
+end
+F -> O : ode(tutar)
+alt ödeme onaylandı
+  O --> F : true
+  F -> B : musteri().kalemler().adres().toplam().odemeYontemi()
+  F -> B : build()
+  B -> S : new Siparis(builder)
+  B --> F : siparis
+  F -> S : gozlemciEkle(e-posta, SMS, panel)
+  F -> DB : siparisKaydet(siparis)
+  F -> Sepet : bosalt()
+  F --> Main : siparis
+else ödeme reddedildi
+  O --> F : false
+  F --> Main : null
+end
+Main -> S : ilerlet()
+S -> S : durum.ilerlet(this), setDurum(Kargoda)
+S -> G : guncelle(this)
+@enduml

@@ -1,0 +1,24 @@
+@startuml
+title State: sipariş durumları
+class Siparis <<Context>> {
+  - durum : SiparisDurumu
+  + ilerlet() : void
+  + iptalEt() : void
+  ~ setDurum(yeni : SiparisDurumu) : void
+}
+interface SiparisDurumu <<State>> {
+  + ilerlet(s : Siparis) : void
+  + iptalEt(s : Siparis) : void
+  + ad() : String
+}
+class Hazirlaniyor <<ConcreteState>>
+class Kargoda <<ConcreteState>>
+class TeslimEdildi <<ConcreteState>>
+class IptalEdildi <<ConcreteState>>
+Siparis o-- SiparisDurumu : durum
+SiparisDurumu <|.. Hazirlaniyor
+SiparisDurumu <|.. Kargoda
+SiparisDurumu <|.. TeslimEdildi
+SiparisDurumu <|.. IptalEdildi
+note right of Siparis : ilerlet() ve iptalEt()\nişi durum nesnesine devreder
+@enduml

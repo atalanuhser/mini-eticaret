@@ -1,0 +1,14 @@
+@startuml
+title Durum diyagramı: sipariş yaşam döngüsü
+state "Hazırlanıyor" as Hazirlaniyor
+state "Kargoda" as Kargoda
+state "Teslim edildi" as TeslimEdildi
+state "İptal edildi" as IptalEdildi
+[*] --> Hazirlaniyor : sipariş oluşturuldu
+Hazirlaniyor --> Kargoda : ilerlet()
+Hazirlaniyor --> IptalEdildi : iptalEt()
+Kargoda --> TeslimEdildi : ilerlet()
+Kargoda --> Kargoda : iptalEt() / reddedilir
+TeslimEdildi --> [*]
+IptalEdildi --> [*]
+@enduml

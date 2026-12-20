@@ -1,0 +1,32 @@
+@startuml
+title Factory Method: ürün fabrikaları
+abstract class Urun <<Product>> {
+  + {abstract} kategori() : String
+}
+class Elektronik
+class Giyim
+class Kitap
+Urun <|-- Elektronik
+Urun <|-- Giyim
+Urun <|-- Kitap
+abstract class UrunFabrikasi <<Creator>> {
+  # {abstract} urunOlustur(ad, fiyat, stok) : Urun
+  + urunEkle(ad, fiyat, stok) : Urun
+}
+class ElektronikFabrikasi <<ConcreteCreator>> {
+  # urunOlustur(ad, fiyat, stok) : Urun
+}
+class GiyimFabrikasi <<ConcreteCreator>> {
+  # urunOlustur(ad, fiyat, stok) : Urun
+}
+class KitapFabrikasi <<ConcreteCreator>> {
+  # urunOlustur(ad, fiyat, stok) : Urun
+}
+UrunFabrikasi <|-- ElektronikFabrikasi
+UrunFabrikasi <|-- GiyimFabrikasi
+UrunFabrikasi <|-- KitapFabrikasi
+UrunFabrikasi ..> Urun : üretir
+ElektronikFabrikasi ..> Elektronik : oluşturur
+GiyimFabrikasi ..> Giyim : oluşturur
+KitapFabrikasi ..> Kitap : oluşturur
+@enduml

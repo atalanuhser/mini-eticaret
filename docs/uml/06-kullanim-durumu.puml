@@ -1,0 +1,27 @@
+@startuml
+title Kullanım durumu diyagramı
+left to right direction
+actor "Müşteri" as M
+actor "Yönetici" as Y
+rectangle "Mini E-Ticaret" {
+  usecase "Ürünleri listele" as UC1
+  usecase "Sepete ürün ekle" as UC2
+  usecase "Sepete ek hizmet ekle" as UC3
+  usecase "Sipariş ver" as UC4
+  usecase "Ödeme yöntemi seç" as UC5
+  usecase "Siparişi iptal et" as UC6
+  usecase "Ürün ekle" as UC7
+  usecase "Sipariş durumunu ilerlet" as UC8
+  usecase "Bildirim gönder" as UC9
+}
+M --> UC1
+M --> UC2
+M --> UC3
+M --> UC4
+M --> UC6
+UC4 ..> UC5 : <<include>>
+Y --> UC7
+Y --> UC8
+UC8 ..> UC9 : <<include>>
+UC6 ..> UC9 : <<include>>
+@enduml

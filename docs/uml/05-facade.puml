@@ -1,0 +1,22 @@
+@startuml
+title Facade: SiparisFacade
+class Main <<Client>>
+class SiparisFacade <<Facade>> {
+  + siparisVer(musteri, sepet, sonTutar, odeme, adres) : Siparis
+}
+package "Alt sistemler" {
+  class Sepet
+  interface OdemeStratejisi
+  class Builder
+  interface SiparisGozlemcisi
+  class Veritabani
+  class Logger
+}
+Main --> SiparisFacade : siparisVer()
+SiparisFacade --> Sepet : 1. stok kontrolü
+SiparisFacade --> OdemeStratejisi : 2. ode()
+SiparisFacade --> Builder : 3. sipariş kur
+SiparisFacade --> SiparisGozlemcisi : 4. abone ekle
+SiparisFacade --> Veritabani : 5. kaydet
+SiparisFacade --> Logger : log
+@enduml

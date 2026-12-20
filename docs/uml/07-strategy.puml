@@ -1,0 +1,18 @@
+@startuml
+title Strategy: ödeme yöntemleri
+class SiparisFacade <<Context>> {
+  + siparisVer(...) : Siparis
+}
+interface OdemeStratejisi <<Strategy>> {
+  + ode(tutar : double) : boolean
+  + ad() : String
+}
+class HavaleOdemesi <<ConcreteStrategy>>
+class KapidaOdeme <<ConcreteStrategy>>
+class KrediKartiAdapter <<ConcreteStrategy>>
+SiparisFacade --> OdemeStratejisi : ode(tutar)
+OdemeStratejisi <|.. HavaleOdemesi
+OdemeStratejisi <|.. KapidaOdeme
+OdemeStratejisi <|.. KrediKartiAdapter
+note bottom of OdemeStratejisi : Facade hangi yöntemin\ngeldiğini bilmez
+@enduml
