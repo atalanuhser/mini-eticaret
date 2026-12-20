@@ -1,5 +1,8 @@
 package deneme;
 
+import bildirim.EpostaBildirimi;
+import bildirim.SmsBildirimi;
+import bildirim.YoneticiPaneli;
 import model.Musteri;
 import model.SepetKalemi;
 import siparis.Siparis;
@@ -23,8 +26,10 @@ public class CemreDeneme {
             System.out.println("Beklenen hata: " + e.getMessage());
         }
 
-        // Observer: geçici bir gözlemci (lambda). Gerçek gözlemciler #8'de gelir.
-        s.gozlemciEkle(x -> System.out.println("Bildirim: " + x.getDurum().ad()));
+        // Observer: üç gözlemci abone olur
+        s.gozlemciEkle(new EpostaBildirimi());
+        s.gozlemciEkle(new SmsBildirimi());
+        s.gozlemciEkle(new YoneticiPaneli());
 
         // State: geçişler ve kurallar
         s.ilerlet();   // Kargoda
@@ -36,7 +41,7 @@ public class CemreDeneme {
         // State: hazırlanırken iptal edilebilir, sonra işlem yapılamaz
         Siparis s2 = new Siparis.Builder().musteri(m).kalemler(kalemler)
                 .adres("Elazığ").toplam(200).odemeYontemi("Kapıda ödeme").build();
-        s2.gozlemciEkle(x -> System.out.println("Bildirim: " + x.getDurum().ad()));
+        s2.gozlemciEkle(new EpostaBildirimi());
         s2.iptalEt();  // İptal edildi
         s2.ilerlet();  // İptal edilmiş siparişte işlem yapılamaz.
     }
