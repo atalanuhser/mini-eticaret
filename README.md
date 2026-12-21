@@ -62,4 +62,4 @@ tek çalıştırmada görülür.
 ## Dokümanlar
 
 - `docs/Mini E-Ticaret Otomasyonu Raporu.docx` – proje raporu
-- `docs/uml/` – 13 UML diyagramı (PNG ve PlantUML kaynakları)
+- - `docs/uml/` – 14 UML diyagramı (PNG ve PlantUML kaynakları); dosya adları diyagramı hazırlayan kişiyle başlar (nuhser-, ilayda-, cemre-), sistemin geneline ait olanlar ortak- ile başlar
