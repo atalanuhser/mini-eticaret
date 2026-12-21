@@ -1,17 +1,29 @@
 @startuml
 title Factory Method: ürün fabrikaları
 abstract class Urun <<Product>> {
+  - id : int
+  - ad : String
+  - fiyat : double
+  - stok : int
   + {abstract} kategori() : String
+  + stokYeterli(adet : int) : boolean
+  + stokDus(adet : int) : void
 }
-class Elektronik
-class Giyim
-class Kitap
+class Elektronik {
+  + kategori() : String
+}
+class Giyim {
+  + kategori() : String
+}
+class Kitap {
+  + kategori() : String
+}
 Urun <|-- Elektronik
 Urun <|-- Giyim
 Urun <|-- Kitap
 abstract class UrunFabrikasi <<Creator>> {
-  # {abstract} urunOlustur(ad, fiyat, stok) : Urun
-  + urunEkle(ad, fiyat, stok) : Urun
+  # {abstract} urunOlustur(ad : String, fiyat : double, stok : int) : Urun
+  + urunEkle(ad : String, fiyat : double, stok : int) : Urun
 }
 class ElektronikFabrikasi <<ConcreteCreator>> {
   # urunOlustur(ad, fiyat, stok) : Urun
@@ -25,8 +37,8 @@ class KitapFabrikasi <<ConcreteCreator>> {
 UrunFabrikasi <|-- ElektronikFabrikasi
 UrunFabrikasi <|-- GiyimFabrikasi
 UrunFabrikasi <|-- KitapFabrikasi
-UrunFabrikasi ..> Urun : üretir
-ElektronikFabrikasi ..> Elektronik : oluşturur
-GiyimFabrikasi ..> Giyim : oluşturur
-KitapFabrikasi ..> Kitap : oluşturur
+UrunFabrikasi ..> Urun : <<create>>
+ElektronikFabrikasi ..> Elektronik : <<create>>
+GiyimFabrikasi ..> Giyim : <<create>>
+KitapFabrikasi ..> Kitap : <<create>>
 @enduml

@@ -16,20 +16,25 @@ F -> Sepet : getKalemler()
 loop her kalem
   F -> F : stokYeterli(adet)
 end
-F -> O : ode(tutar)
-alt ödeme onaylandı
-  O --> F : true
-  F -> B : musteri().kalemler().adres().toplam().odemeYontemi()
-  F -> B : build()
+F -> B : musteri().kalemler().adres().toplam().odemeYontemi()
+F -> B : build()
+alt bilgiler eksiksiz
   B -> S : new Siparis(builder)
   B --> F : siparis
-  F -> S : gozlemciEkle(e-posta, SMS, panel)
-  F -> DB : siparisKaydet(siparis)
-  F -> Sepet : bosalt()
-  F --> Main : siparis
-else ödeme reddedildi
-  O --> F : false
-  F --> Main : null
+  F -> O : ode(tutar)
+  alt ödeme onaylandı
+    O --> F : true
+    F -> S : gozlemciEkle(e-posta, SMS, panel)
+    F -> DB : siparisKaydet(siparis)
+    F -> Sepet : bosalt()
+    F --> Main : siparis
+  else ödeme reddedildi
+    O --> F : false
+    F --> Main : null
+  end
+else müşteri veya adres eksik
+  B --> F : IllegalStateException
+  F --> Main : hata (ödeme alınmadı)
 end
 Main -> S : ilerlet()
 S -> S : durum.ilerlet(this), setDurum(Kargoda)

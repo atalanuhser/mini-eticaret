@@ -8,14 +8,15 @@ interface OdemeStratejisi <<Target>> {
 class KrediKartiAdapter <<Adapter>> {
   - pos : SanalPosApi
   - kartNo : String
+  + KrediKartiAdapter(kartNo : String)
   + ode(tutar : double) : boolean
   + ad() : String
 }
 class SanalPosApi <<Adaptee>> {
   + cekimYap(kartNo : String, kurus : long) : String
 }
-SiparisFacade --> OdemeStratejisi
+SiparisFacade ..> OdemeStratejisi : ode()
 OdemeStratejisi <|.. KrediKartiAdapter
-KrediKartiAdapter *-- SanalPosApi : pos
+KrediKartiAdapter "1" *-- "1" SanalPosApi : pos
 note bottom of KrediKartiAdapter : TL → kuruş\nONAY → true
 @enduml

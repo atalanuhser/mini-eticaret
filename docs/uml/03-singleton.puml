@@ -18,7 +18,11 @@ class Logger <<Singleton>> {
   + {static} getInstance() : Logger
   + log(mesaj : String) : void
 }
-Veritabani --> Veritabani : instance
-Logger --> Logger : instance
+class Urun
+class Siparis
+Veritabani "1" --> "1" Veritabani : instance
+Logger "1" --> "1" Logger : instance
+Veritabani "1" o-- "0..*" Urun : urunler
+Veritabani "1" o-- "0..*" Siparis : siparisler
 note right of Veritabani : private constructor:\ndışarıdan new yapılamaz
 @enduml
