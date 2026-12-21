@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ödeme · Vitrin</title>
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<main><div class="kap">
+  <div class="adimlar"><span class="tamam"><i>✓</i>Sepet</span><hr><span class="simdi"><i>2</i>Teslimat ve ödeme</span><hr><span><i>3</i>Onay</span></div>
+  <div id="icerik"></div>
+</div></main>
+<script src="ortak.js"></script>
+<script>
+iskelet('');
+api('durum').then(d => {
+  if (d.sepet.length === 0) {
+    $('icerik').innerHTML = `<div class="kutu bos-durum">${svg('sepet')}<h2>Sepetin boş</h2><p>Ödeme adımına geçmek için önce sepetine ürün ekle.</p><a class="dugme" href="urunler.html">Ürünlere göz at</a></div>`;
+    return;
+  }
+  $('icerik').innerHTML = `<form class="iki-sutun" id="form" novalidate>
+    <div>
+      <div class="kutu">
+        <h2 style="font-size:19px;margin-bottom:18px">Teslimat bilgileri</h2>
+        <div class="form-izgara">
+          <label class="alan">Ad soyad<input id="ad" autocomplete="name" value="Ayşe Yılmaz" required></label>
+          <label class="alan">Telefon<input id="telefon" autocomplete="tel" value="0555 000 00 00"></label>
+          <label class="alan genis">E-posta<input id="eposta" type="email" autocomplete="email" value="ayse@ornek.com"></label>
+          <label class="alan genis">Adres<textarea id="adres" rows="2" autocomplete="street-address" required>Cumhuriyet Mah. Fırat Cad. No: 12</textarea></label>
+          <label class="alan">Şehir<select id="sehir">${['Elazığ','Bingöl','Malatya','Diyarbakır','Ankara','İstanbul','İzmir'].map(s => `<option>${s}</option>`).join('')}</select></label>
+        </div>
+      </div>
+      <div class="kutu" style="margin-top:20px">
+        <h2 style="font-size:19px;margin-bottom:16px">Ödeme yöntemi</h2>
+        <label class="secenek"><input type="radio" name="odeme" value="kart" checked>${svg('kart', 'width="22" height="22"')}
+          <div><div class="ad">Kredi / banka kartı</div><div class="acik">Tek çekim</div></div></label>
+        <div class="kart-alani" id="kartAlani">
+          <label class="alan">Kart numarası<input id="kartNo" inputmode="numeric" autocomplete="cc-number" value="4111 1111 1111 1111"></label>
+        </div>
+        <label class="secenek"><input type="radio" name="odeme" value="havale">${svg('kalkan', 'width="22" height="22"')}
+          <div><div class="ad">Havale / EFT</div><div class="acik">Ödeme bilgileri sipariş sonrası iletilir</div></div></label>
+        <label class="secenek"><input type="radio" name="odeme" value="kapida">${svg('kamyon', 'width="22" height="22"')}
+          <div><div class="ad">Kapıda ödeme</div><div class="acik">Teslimatta kuryeye nakit ya da kartla</div></div></label>
+      </div>
+    </div>
+    <div class="kutu ozet">
+      <h2>Siparişin</h2>
+      ${d.sepet.map(k => `<div class="mini"><span class="gorsel g-${esc(k.kategori)}">${svg(k.ikon)}</span><span>${k.adet} × ${esc(k.ad)}</span><b>${tl(k.araToplam)}</b></div>`).join('')}
+      <div style="border-top:1px solid var(--cizgi);margin:10px 0 4px"></div>
+      <div class="satir"><span>Ara toplam</span><span>${tl(d.araToplam)}</span></div>
+      ${d.adimlar.map(a => `<div class="satir ${a.tutar < 0 ? 'indirim' : ''}"><span>${esc(a.ad)}</span><span>${a.tutar < 0 ? '−' : '+'}${tl(Math.abs(a.tutar))}</span></div>`).join('')}
+      <div class="toplam"><span>Ödenecek</span><span>${tl(d.toplam)}</span></div>
+      <button class="dugme tam" id="tamamla" style="margin-top:18px">Siparişi tamamla</button>
+      <a class="metinlink" href="sepet.html" style="display:block;text-align:center;margin-top:14px">Sepete dön</a>
+    </div>
+  </form>`;
+  document.querySelectorAll('input[name=odeme]').forEach(r => r.onchange = () =>
+    $('kartAlani').style.display = document.querySelector('input[name=odeme]:checked').value === 'kart' ? '' : 'none');
+  $('form').onsubmit = async e => {
+    e.preventDefault();
+    for (const id of ['ad', 'adres']) {
+      if (!$(id).value.trim()) { mesaj('Lütfen ad soyad ve adres bilgilerini doldurun.', 'hata'); $(id).focus(); return; }
+    }
+    $('tamamla').disabled = true;
+    const sonuc = await api('siparis', {
+      ad: $('ad').value, telefon: $('telefon').value, eposta: $('eposta').value, adres: $('adres').value,
+      sehir: $('sehir').value, odeme: document.querySelector('input[name=odeme]:checked').value, kartNo: $('kartNo').value
+    }, true);
+    if (sonuc.ok) location.href = 'siparisler.html?yeni=' + sonuc.siparisId;
+    else { mesaj(sonuc.mesaj, 'hata'); $('tamamla').disabled = false; }
+  };
+});
+</script>
+</body>
+</html>

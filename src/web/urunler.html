@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ürünler · Vitrin</title>
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<main><div class="kap">
+  <div class="yol"><a href="index.html">Ana sayfa</a> / Ürünler</div>
+  <div class="sayfabaslik"><h1 id="baslik">Tüm ürünler</h1></div>
+  <div class="katalog">
+    <aside class="filtre"><h4>Kategoriler</h4><div id="filtre"></div></aside>
+    <div>
+      <div class="katalog-ust">
+        <span id="sayi" style="color:var(--soluk)"></span>
+        <select id="sirala" aria-label="Sırala">
+          <option value="">Önerilen sıralama</option>
+          <option value="artan">Fiyat: düşükten yükseğe</option>
+          <option value="azalan">Fiyat: yüksekten düşüğe</option>
+        </select>
+      </div>
+      <div class="izgara" id="liste"></div>
+    </div>
+  </div>
+</div></main>
+<script src="ortak.js"></script>
+<script>
+iskelet('urunler.html');
+const kategori = parametre('kategori');
+function goster(d) {
+  let liste = d.urunler.filter(u => !kategori || u.kategori === kategori);
+  const s = $('sirala').value;
+  if (s === 'artan') liste = [...liste].sort((a, b) => a.fiyat - b.fiyat);
+  if (s === 'azalan') liste = [...liste].sort((a, b) => b.fiyat - a.fiyat);
+  $('liste').innerHTML = liste.map(urunKarti).join('');
+  $('sayi').textContent = liste.length + ' ürün';
+}
+api('durum').then(d => {
+  $('baslik').textContent = kategori || 'Tüm ürünler';
+  const kat = ['Elektronik', 'Giyim', 'Kitap'];
+  $('filtre').innerHTML = `<a href="urunler.html" class="${!kategori ? 'aktif' : ''}">Tümü <span>${d.urunler.length}</span></a>` +
+    kat.map(k => `<a href="urunler.html?kategori=${k}" class="${kategori === k ? 'aktif' : ''}">${k} <span>${d.urunler.filter(u => u.kategori === k).length}</span></a>`).join('');
+  goster(d);
+  $('sirala').onchange = () => goster(d);
+});
+</script>
+</body>
+</html>

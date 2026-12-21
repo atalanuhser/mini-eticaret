@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Siparişlerim · Vitrin</title>
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<main><div class="kap">
+  <div class="sayfabaslik"><h1>Siparişlerim</h1></div>
+  <div id="basari"></div>
+  <div id="icerik"></div>
+</div></main>
+<script src="ortak.js"></script>
+<script>
+iskelet('siparisler.html');
+const yeni = parametre('yeni');
+const ADIM = ['Hazırlanıyor', 'Kargoda', 'Teslim edildi'];
+
+function durumCizgisi(s) {
+  if (s.durum.startsWith('İptal')) return '<div class="iptal-not">Bu sipariş iptal edildi.</div>';
+  const n = ADIM.indexOf(s.durum);
+  return `<div class="durumcizgi">${ADIM.map((a, i) => `<div class="nokta ${i <= n ? 'gecti' : ''}"><i></i>${a}</div>`).join('')}</div>`;
+}
+
+function ciz(d) {
+  if (yeni && d.siparisler.some(s => s.id == yeni)) {
+    $('basari').innerHTML = `<div class="basari">${svg('tamam')}<div><b>Siparişin alındı, teşekkürler!</b>#${esc(yeni)} numaralı siparişin hazırlanıyor. Durumu değiştikçe sana e-posta ve SMS ile haber vereceğiz.</div></div>`;
+  }
+  if (d.siparisler.length === 0) {
+    $('icerik').innerHTML = `<div class="kutu bos-durum">${svg('kutu')}<h2>Henüz siparişin yok</h2><p>Verdiğin siparişler burada listelenir.</p><a class="dugme" href="urunler.html">Alışverişe başla</a></div>`;
+    return;
+  }
+  $('icerik').innerHTML = d.siparisler.map(s => `
+    <div class="siparis ${s.id == yeni ? 'yeni' : ''}">
+      <div class="siparis-ust">
+        <div><span>Sipariş no</span><b>#${s.id}</b></div>
+        <div><span>Tarih</span><b>${esc(s.tarih)}</b></div>
+        <div><span>Tutar</span><b>${tl(s.toplam)}</b></div>
+        <div><span>Ödeme</span><b>${esc(s.odeme)}</b></div>
+        <div class="sag"><span class="etiket e-${esc(s.durum.split(' ')[0])}">${esc(s.durum)}</span>
+          ${s.durum.startsWith('İptal') ? '' : `<button class="dugme cerceve kucuk" data-iptal="${s.id}">Siparişi iptal et</button>`}</div>
+      </div>
+      <div class="siparis-govde">
+        <div>${s.kalemler.map(k => `<div class="mini"><a class="gorsel g-${esc(k.kategori)}" href="urun.html?id=${k.id}">${svg(k.ikon)}</a><span>${k.adet} × ${esc(k.ad)}</span><b>${tl(k.araToplam)}</b></div>`).join('')}</div>
+        <div>${durumCizgisi(s)}<p style="font-size:13.5px;color:var(--soluk);margin:16px 0 0">Teslimat: ${esc(s.musteri)}, ${esc(s.adres)}</p></div>
+      </div>
+    </div>`).join('');
+  document.querySelectorAll('[data-iptal]').forEach(b => b.onclick = () => {
+    if (confirm('#' + b.dataset.iptal + ' numaralı siparişi iptal etmek istiyor musun?')) api('siparis/iptal', {id: b.dataset.iptal}).then(ciz);
+  });
+}
+api('durum').then(ciz);
+</script>
+</body>
+</html>

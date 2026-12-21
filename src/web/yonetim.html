@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Satıcı paneli · Vitrin</title>
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<main><div class="kap">
+  <div class="sayfabaslik"><h1>Satıcı paneli</h1><p>Gelen siparişleri kargoya ver, teslimatları işaretle ve stokları izle.</p></div>
+  <div class="istatistik" id="istatistik"></div>
+  <div class="kutu"><h2 style="font-size:18px;margin-bottom:16px">Siparişler</h2><div id="siparisler"></div></div>
+  <div class="kutu" style="margin-top:24px"><h2 style="font-size:18px;margin-bottom:16px">Stok durumu</h2><div id="stok"></div></div>
+</div></main>
+<script src="ortak.js"></script>
+<script>
+iskelet('');
+const SONRAKI = {'Hazırlanıyor': 'Kargoya ver', 'Kargoda': 'Teslim edildi olarak işaretle'};
+function ciz(d) {
+  const aktif = d.siparisler.filter(s => s.durum === 'Hazırlanıyor' || s.durum === 'Kargoda').length;
+  const ciro = d.siparisler.filter(s => !s.durum.startsWith('İptal')).reduce((t, s) => t + s.toplam, 0);
+  const az = d.urunler.filter(u => u.stok <= 5).length;
+  $('istatistik').innerHTML = [['Toplam sipariş', d.siparisler.length], ['Bekleyen', aktif], ['Ciro', tl(ciro)], ['Azalan stok', az + ' ürün']]
+    .map(([a, b]) => `<div class="kutu"><span>${a}</span><b>${b}</b></div>`).join('');
+  $('siparisler').innerHTML = d.siparisler.length === 0 ? '<p style="color:var(--soluk);margin:0">Henüz sipariş yok.</p>' : `<table>
+    <tr><th>No</th><th>Müşteri</th><th>Ürünler</th><th>Tutar</th><th>Ödeme</th><th>Durum</th><th></th></tr>
+    ${d.siparisler.map(s => `<tr>
+      <td><b>#${s.id}</b></td>
+      <td>${esc(s.musteri)}<br><span style="font-size:12.5px;color:var(--soluk)">${esc(s.adres)}</span></td>
+      <td>${s.kalemler.map(k => k.adet + ' × ' + esc(k.ad)).join('<br>')}</td>
+      <td><b>${tl(s.toplam)}</b></td>
+      <td>${esc(s.odeme)}</td>
+      <td><span class="etiket e-${esc(s.durum.split(' ')[0])}">${esc(s.durum)}</span></td>
+      <td style="text-align:right">${SONRAKI[s.durum] ? `<button class="dugme kucuk koyu" data-ilerlet="${s.id}">${SONRAKI[s.durum]}</button>` : ''}</td>
+    </tr>`).join('')}</table>`;
+  $('stok').innerHTML = `<table><tr><th>Ürün</th><th>Kategori</th><th>Fiyat</th><th>Stok</th></tr>
+    ${d.urunler.map(u => `<tr><td><b>${esc(u.ad)}</b></td><td>${esc(u.kategori)}</td><td>${tl(u.fiyat)}</td><td>${u.stok} ${u.stok <= 5 ? '<span class="stokyazi az" style="margin-left:6px">azaldı</span>' : ''}</td></tr>`).join('')}</table>`;
+  document.querySelectorAll('[data-ilerlet]').forEach(b => b.onclick = () => api('siparis/ilerlet', {id: b.dataset.ilerlet, panel: 1}).then(ciz));
+}
+api('durum', {panel: 1}).then(ciz);
+</script>
+</body>
+</html>

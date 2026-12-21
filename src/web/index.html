@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vitrin · Alışverişin kolay hali</title>
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<main><div class="kap">
+  <section class="vitrin">
+    <div>
+      <h1>Kışa hazır mısın?<br>Yeni sezon Vitrin’de.</h1>
+      <p>Elektronikten kitaba, montlardan spor ayakkabılara kadar özenle seçilmiş ürünler. İlk siparişinde <span class="kod">INDIRIM10</span> koduyla %10 indirim.</p>
+      <a class="dugme" href="urunler.html">Alışverişe başla</a>
+      <a class="dugme cerceve" href="urunler.html?kategori=Giyim" style="margin-left:8px;background:transparent;color:#fff;border-color:rgba(255,255,255,.3)">Kış koleksiyonu</a>
+    </div>
+    <div class="sekiller" id="sekiller"></div>
+  </section>
+
+  <section class="bolum">
+    <div class="bolum-ust"><h2>Kategoriler</h2></div>
+    <div class="kategoriler" id="kategoriler"></div>
+  </section>
+
+  <section class="bolum">
+    <div class="bolum-ust"><h2>Öne çıkanlar</h2><a class="metinlink" href="urunler.html">Tümünü gör →</a></div>
+    <div class="izgara" id="onecikan"></div>
+  </section>
+
+  <section class="bolum">
+    <div class="avantajlar" id="avantajlar"></div>
+  </section>
+</div></main>
+<script src="ortak.js"></script>
+<script>
+iskelet('index.html');
+$('sekiller').innerHTML = [['kulaklik','Elektronik'],['mont','Giyim'],['kitap','Kitap'],['saat','Elektronik']]
+  .map(([i, k]) => `<div class="g-${k}">${svg(i)}</div>`).join('');
+$('avantajlar').innerHTML = [
+  ['kamyon', 'Hızlı kargo', 'Ertesi gün teslimat seçeneği'],
+  ['hediye', 'Hediye paketi', 'Siparişini özenle paketleyelim'],
+  ['kalkan', 'Güvenli ödeme', 'Kart, havale ya da kapıda ödeme'],
+  ['donus', 'Kolay iptal', 'Kargoya verilene kadar iptal edebilirsin']
+].map(([i, b, s]) => `<div class="avantaj">${svg(i)}<div><b>${b}</b><span>${s}</span></div></div>`).join('');
+api('durum').then(d => {
+  const say = k => d.urunler.filter(u => u.kategori === k).length;
+  const kat = [['Elektronik', 'kulaklik', 'Kulaklık, saat, bilgisayar'], ['Giyim', 'mont', 'Mont, ayakkabı'], ['Kitap', 'kitap', 'Roman, mesleki kitaplar']];
+  $('kategoriler').innerHTML = kat.map(([k, i, a]) =>
+    `<a class="katkart g-${k}" href="urunler.html?kategori=${k}"><div><h3>${k}</h3><p>${a} · ${say(k)} ürün</p></div>${svg(i)}</a>`).join('');
+  $('onecikan').innerHTML = d.urunler.slice(0, 4).map(urunKarti).join('');
+});
+</script>
+</body>
+</html>

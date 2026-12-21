@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ürün · Vitrin</title>
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<main><div class="kap" id="icerik"></div></main>
+<script src="ortak.js"></script>
+<script>
+iskelet('urunler.html');
+api('durum').then(d => {
+  const u = d.urunler.find(x => x.id == parametre('id'));
+  if (!u) {
+    $('icerik').innerHTML = `<div class="kutu bos-durum">${svg('kutu')}<h2>Ürün bulunamadı</h2><p>Aradığınız ürün kaldırılmış olabilir.</p><a class="dugme" href="urunler.html">Ürünlere dön</a></div>`;
+    return;
+  }
+  document.title = u.ad + ' · Vitrin';
+  const benzer = d.urunler.filter(x => x.kategori === u.kategori && x.id !== u.id).slice(0, 4);
+  $('icerik').innerHTML = `
+    <div class="yol"><a href="index.html">Ana sayfa</a> / <a href="urunler.html?kategori=${esc(u.kategori)}">${esc(u.kategori)}</a> / ${esc(u.ad)}</div>
+    <div class="detay">
+      <div class="gorsel g-${esc(u.kategori)}">${svg(u.ikon)}</div>
+      <div>
+        <span class="kat">${esc(u.kategori)}</span>
+        <h1>${esc(u.ad)}</h1>
+        <div class="fiyat">${tl(u.fiyat)}</div>
+        <p class="aciklama">${esc(u.aciklama)}</p>
+        <div style="margin-bottom:14px">${stokYazisi(u)}</div>
+        <div class="satinal">
+          <div class="adetsec">
+            <button type="button" id="eksi" aria-label="Azalt">−</button>
+            <input id="adet" type="number" min="1" max="${u.stok}" value="1" aria-label="Adet">
+            <button type="button" id="arti" aria-label="Artır">+</button>
+          </div>
+          <button class="dugme" id="ekle" ${u.stok === 0 ? 'disabled' : ''}>${svg('sepet', 'width="20" height="20"')} Sepete ekle</button>
+        </div>
+        <div class="ozellik">
+          <div>${svg('kamyon')} Hızlı kargo seçeneğiyle ertesi gün teslimat</div>
+          <div>${svg('hediye')} Hediye paketi seçeneği</div>
+          <div>${svg('kalkan')} Kart, havale ya da kapıda ödeme</div>
+        </div>
+      </div>
+    </div>
+    ${benzer.length ? `<section class="bolum"><div class="bolum-ust"><h2>Benzer ürünler</h2></div><div class="izgara">${benzer.map(urunKarti).join('')}</div></section>` : ''}`;
+  const adet = $('adet');
+  $('eksi').onclick = () => adet.value = Math.max(1, +adet.value - 1);
+  $('arti').onclick = () => adet.value = Math.min(u.stok, +adet.value + 1);
+  $('ekle').onclick = () => api('sepet/ekle', {urun: u.id, adet: adet.value});
+});
+</script>
+</body>
+</html>

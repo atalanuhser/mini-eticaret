@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sepetim · Vitrin</title>
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<main><div class="kap">
+  <div class="sayfabaslik"><h1>Sepetim</h1></div>
+  <div id="icerik"></div>
+</div></main>
+<script src="ortak.js"></script>
+<script>
+iskelet('sepet.html');
+
+function ozetHtml(d, dugme) {
+  return `<div class="kutu ozet">
+    <h2>Sipariş özeti</h2>
+    <div class="satir"><span>Ara toplam (${d.sepetAdet} ürün)</span><span>${tl(d.araToplam)}</span></div>
+    ${d.adimlar.map(a => `<div class="satir ${a.tutar < 0 ? 'indirim' : ''}"><span>${esc(a.ad)}</span><span>${a.tutar < 0 ? '−' : '+'}${tl(Math.abs(a.tutar))}</span></div>`).join('')}
+    <div class="toplam"><span>Toplam</span><span>${tl(d.toplam)}</span></div>
+    <div style="margin-top:18px">${dugme}</div>
+  </div>`;
+}
+
+function ciz(d) {
+  if (d.sepet.length === 0) {
+    $('icerik').innerHTML = `<div class="kutu bos-durum">${svg('sepet')}<h2>Sepetin boş</h2><p>Beğendiğin ürünleri sepete ekleyerek alışverişe başlayabilirsin.</p><a class="dugme" href="urunler.html">Ürünlere göz at</a></div>`;
+    return;
+  }
+  $('icerik').innerHTML = `<div class="iki-sutun">
+    <div>
+      <div class="kutu">${d.sepet.map(k => `
+        <div class="kalem">
+          <a class="gorsel g-${esc(k.kategori)}" href="urun.html?id=${k.id}">${svg(k.ikon)}</a>
+          <div><a href="urun.html?id=${k.id}"><h3>${esc(k.ad)}</h3></a><div class="birim">${tl(k.fiyat)} / adet</div>
+            <button class="sil" data-sil="${k.id}">Kaldır</button></div>
+          <div class="adetsec">
+            <button type="button" data-adet="${k.id}" data-deger="${k.adet - 1}" aria-label="Azalt">−</button>
+            <input type="number" value="${k.adet}" min="1" max="${k.stok}" data-giris="${k.id}" aria-label="${esc(k.ad)} adedi">
+            <button type="button" data-adet="${k.id}" data-deger="${k.adet + 1}" aria-label="Artır" ${k.adet >= k.stok ? 'disabled' : ''}>+</button>
+          </div>
+          <div class="tutar">${tl(k.araToplam)}</div>
+        </div>`).join('')}
+      </div>
+      <div class="kutu" style="margin-top:20px">
+        <h2 style="font-size:18px;margin-bottom:14px">Ek hizmetler</h2>
+        <label class="secenek"><input type="checkbox" id="hediye" ${d.ekler.hediye ? 'checked' : ''}>
+          <div><div class="ad">Hediye paketi</div><div class="acik">Ürünlerin özel kutuda, not kartıyla gönderilir</div></div><span class="ucret">+25,00 TL</span></label>
+        <label class="secenek"><input type="checkbox" id="kargo" ${d.ekler.kargo ? 'checked' : ''}>
+          <div><div class="ad">Hızlı kargo</div><div class="acik">Ertesi gün kapında</div></div><span class="ucret">+50,00 TL</span></label>
+        <h2 style="font-size:16px;margin:20px 0 6px">İndirim kuponu</h2>
+        <div class="kupon"><input id="kod" placeholder="Kupon kodu" value="${d.ekler.kupon ? 'INDIRIM10' : ''}" aria-label="Kupon kodu">
+          <button class="dugme koyu" id="uygula">${d.ekler.kupon ? 'Kaldır' : 'Uygula'}</button></div>
+        ${d.ekler.kupon ? '<div class="kuponbilgi">INDIRIM10 uygulandı: tüm tutara %10 indirim</div>' : ''}
+      </div>
+    </div>
+    ${ozetHtml(d, '<a class="dugme tam" href="odeme.html">Ödemeye geç</a><a class="metinlink" href="urunler.html" style="display:block;text-align:center;margin-top:14px">Alışverişe devam et</a>')}
+  </div>`;
+  document.querySelectorAll('[data-sil]').forEach(b => b.onclick = () => api('sepet/cikar', {urun: b.dataset.sil}).then(ciz));
+  document.querySelectorAll('[data-adet]').forEach(b => b.onclick = () =>
+    api(+b.dataset.deger > 0 ? 'sepet/adet' : 'sepet/cikar', {urun: b.dataset.adet, adet: b.dataset.deger}).then(ciz));
+  document.querySelectorAll('[data-giris]').forEach(i => i.onchange = () =>
+    api(+i.value > 0 ? 'sepet/adet' : 'sepet/cikar', {urun: i.dataset.giris, adet: i.value}).then(ciz));
+  $('hediye').onchange = e => api('sepet/ek', {ad: 'hediye', acik: e.target.checked}).then(ciz);
+  $('kargo').onchange = e => api('sepet/ek', {ad: 'kargo', acik: e.target.checked}).then(ciz);
+  $('uygula').onclick = () => api('sepet/kupon', {kod: d.ekler.kupon ? '' : $('kod').value}).then(ciz);
+  $('kod').onkeydown = e => { if (e.key === 'Enter') $('uygula').click(); };
+}
+api('durum').then(ciz);
+</script>
+</body>
+</html>
