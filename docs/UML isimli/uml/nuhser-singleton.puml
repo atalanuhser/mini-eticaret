@@ -1,0 +1,28 @@
+@startuml
+title Singleton: Veritabani ve Logger
+class Veritabani <<Singleton>> {
+  - {static} instance : Veritabani
+  - urunler : List<Urun>
+  - siparisler : List<Siparis>
+  - Veritabani()
+  + {static} getInstance() : Veritabani
+  + urunEkle(u : Urun) : void
+  + urunleriGetir() : List<Urun>
+  + urunBul(id : int) : Urun
+  + siparisKaydet(s : Siparis) : void
+  + siparisleriGetir() : List<Siparis>
+}
+class Logger <<Singleton>> {
+  - {static} instance : Logger
+  - Logger()
+  + {static} getInstance() : Logger
+  + log(mesaj : String) : void
+}
+class Urun
+class Siparis
+Veritabani "1" --> "1" Veritabani : instance
+Logger "1" --> "1" Logger : instance
+Veritabani "1" o-- "0..*" Urun : urunler
+Veritabani "1" o-- "0..*" Siparis : siparisler
+note right of Veritabani : private constructor:\ndışarıdan new yapılamaz
+@enduml

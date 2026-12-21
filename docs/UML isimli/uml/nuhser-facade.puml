@@ -1,0 +1,26 @@
+@startuml
+title Facade: SiparisFacade
+class Main <<Client>> {
+  + {static} main(args : String[]) : void
+}
+class SiparisFacade <<Facade>> {
+  - db : Veritabani
+  - log : Logger
+  + siparisVer(musteri : Musteri, sepet : Sepet, sonTutar : Fiyatlandirilabilir, odeme : OdemeStratejisi, adres : String) : Siparis
+}
+package "Alt sistemler" {
+  class Sepet
+  class "Siparis.Builder" as Builder
+  interface OdemeStratejisi
+  interface SiparisGozlemcisi
+  class Veritabani
+  class Logger
+}
+Main ..> SiparisFacade : siparisVer()
+SiparisFacade ..> Sepet : 1. stok kontrolü
+SiparisFacade ..> Builder : 2. sipariş kur
+SiparisFacade ..> OdemeStratejisi : 3. ode()
+SiparisFacade ..> SiparisGozlemcisi : 4. abone ekle
+SiparisFacade "0..*" --> "1" Veritabani : db\n5. kaydet
+SiparisFacade "0..*" --> "1" Logger : log
+@enduml

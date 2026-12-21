@@ -1,0 +1,42 @@
+@startuml
+title Decorator: sepet ekleri
+interface Fiyatlandirilabilir <<Component>> {
+  + tutar() : double
+  + aciklama() : String
+}
+class Sepet <<ConcreteComponent>> {
+  - kalemler : List<SepetKalemi>
+  + ekle(urun : Urun, adet : int) : void
+  + tutar() : double
+  + aciklama() : String
+}
+class SepetKalemi {
+  + urun : Urun
+  + adet : int
+  + araToplam() : double
+}
+abstract class SepetEki <<Decorator>> {
+  # sarilan : Fiyatlandirilabilir
+  # SepetEki(sarilan : Fiyatlandirilabilir)
+}
+class HediyePaketi <<ConcreteDecorator>> {
+  + tutar() : double
+  + aciklama() : String
+}
+class HizliKargo <<ConcreteDecorator>> {
+  + tutar() : double
+  + aciklama() : String
+}
+class IndirimKuponu <<ConcreteDecorator>> {
+  + tutar() : double
+  + aciklama() : String
+}
+Fiyatlandirilabilir <|.. Sepet
+Fiyatlandirilabilir <|.. SepetEki
+SepetEki "0..*" o-- "1" Fiyatlandirilabilir : sarilan
+Sepet "1" o-- "0..*" SepetKalemi : kalemler
+SepetEki <|-- HediyePaketi
+SepetEki <|-- HizliKargo
+SepetEki <|-- IndirimKuponu
+note right of HediyePaketi : tutar = sarilan.tutar() + 25
+@enduml

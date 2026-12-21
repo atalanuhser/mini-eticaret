@@ -1,0 +1,44 @@
+@startuml
+title Kullanım senaryosu diyagramı
+left to right direction
+skinparam packageStyle rectangle
+actor "Müşteri" as M
+actor "Yönetici /\nSatıcı" as Y
+actor "Banka\nsanal POS" as B <<dış sistem>>
+actor "Bildirim\nservisi" as N <<dış sistem>>
+rectangle "Mini E-Ticaret Sistemi" {
+  usecase "Ürünleri listele\nve filtrele" as UC1
+  usecase "Ürün detayını\ngörüntüle" as UC2
+  usecase "Sepete ürün ekle" as UC3
+  usecase "Ek hizmet seç\n(hediye paketi, hızlı kargo)" as UC4
+  usecase "İndirim kuponu\nuygula" as UC5
+  usecase "Sipariş ver" as UC6
+  usecase "Sipariş bilgilerini\ndoğrula" as UC7
+  usecase "Stok kontrolü yap" as UC8
+  usecase "Ödeme yöntemi seç" as UC9
+  usecase "Kredi kartıyla öde" as UC10
+  usecase "Siparişlerimi\ngörüntüle" as UC11
+  usecase "Siparişi iptal et" as UC12
+  usecase "Ürün ekle" as UC13
+  usecase "Siparişi kargoya ver /\nteslim edildi işaretle" as UC14
+  usecase "Bildirim gönder" as UC15
+}
+M --> UC1
+M --> UC2
+M --> UC3
+M --> UC4
+M --> UC6
+M --> UC11
+M --> UC12
+Y --> UC13
+Y --> UC14
+UC5 .> UC4 : <<extend>>
+UC6 ..> UC7 : <<include>>
+UC6 ..> UC8 : <<include>>
+UC6 ..> UC9 : <<include>>
+UC10 .> UC9 : <<extend>>
+UC10 --> B
+UC12 ..> UC15 : <<include>>
+UC14 ..> UC15 : <<include>>
+UC15 --> N
+@enduml
